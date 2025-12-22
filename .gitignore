@@ -21,3 +21,9 @@ yarn-error.log*
 .idea/
 .vscode/
 *.swp
+
+# Notes / Docs
+notes/
+
+# test and practice
+test_and_practice/
