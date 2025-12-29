@@ -1,36 +1,39 @@
+# app/schemas/game.py
 from pydantic import BaseModel, Field
 from typing import List, Literal, Optional
 from datetime import datetime, timezone
-
 
 Cell = Literal["", "X", "O"]
 GameStatus = Literal["waiting", "in_progress", "finished"]
 Winner = Optional[Literal["X", "O", "draw"]]
 
 class Game(BaseModel):
-    id: str = Field(..., description="Unique game ID")
+    id: str
 
-    board: List[Cell] = Field(default_factory = lambda: [""]*9)
+    board: List[Cell] = Field(default_factory=lambda: [""] * 9)
     status: GameStatus = Field(default="waiting")
     turn: Literal["X", "O"] = Field(default="X")
 
-    player_x: Optional[str] = Field(default=None, description="Player ID for X")
-    # This can just as easily be Optional[str] = None because that defaults as an optional but the description is still useful
-    player_o: Optional[str] = Field(default=None, description="Player ID for O")
+    player_x: Optional[str] = None
+    player_o: Optional[str] = None
 
-    winner: Winner = Field(default=None)
+    winner: Winner = None
 
-    created_at: datetime = Field(default_factory=datetime.now(timezone.utc))
-    updated_at: datetime = Field(default_factory=datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+    player_x_token: Optional[str] = None
+    player_o_token: Optional[str] = None
 
 
 class CreateGameResponse(BaseModel):
     game: Game
+    player_token: str
 
 
 class JoinGameResponse(BaseModel):
     game: Game
-
+    player_token: str
 
 class MoveRequest(BaseModel):
     position: int = Field(ge=0, le=8)
@@ -38,4 +41,7 @@ class MoveRequest(BaseModel):
 
 
 class MoveResponse(BaseModel):
+    game: Game
+
+class GameResponse(BaseModel):
     game: Game
